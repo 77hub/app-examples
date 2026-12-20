@@ -3,7 +3,7 @@
   "appCode": "erp-components-showcase",
   "name": "ERP 组件参考样板",
   "description": "面向 77hub ExtApp 的 Copy-and-Own 自治 ERP 业务组件与 7 大数据视图真数据参考样板应用",
-  "version": "1.0.4",
+  "version": "1.0.6",
   "sdkVersion": "^1.0.0",
   "defaultPage": "bills",
   "pages": [
@@ -45,6 +45,15 @@
       "menu": {
         "openMode": "tab",
         "authMode": "none"
+      }
+    },
+    {
+      "pageCode": "supplier-insight",
+      "title": "供应商采购透视",
+      "entry": "src/pages/supplier-insight/index.tsx",
+      "device": "web",
+      "menu": {
+        "hidden": true
       }
     }
   ],

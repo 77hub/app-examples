@@ -75,6 +75,8 @@ qiqi.page.openExtApp({
 });
 ```
 
+> **无菜单挂靠页与抽屉/弹窗回传闭环**：若页面仅由表单按钮按需拉起，可在 `app.manifest.json` 设置 `"menu": { "hidden": true }`，并在调用 `qiqi.page.openExtApp({ appCode, pageCode, mode: 'drawer' | 'dialog', width, params })` 时 `await` 返回值；ExtApp 页内根据 `sdk.context.mountMode` 切换紧凑抬头与底部操作栏，点击确认调用 `await sdk.ui.close(result)` 将结果回传表单（参考 `apps/erp-components-showcase/src/pages/supplier-insight/`）。
+
 ### 2. ExtApp 页内解析与响应参数变更
 
 使用 `useExtAppRouteParams` 同时读取首屏 `context.routeParams` 并监听 `sdk.context.onContextChange`（当用户从另一张 ERP 单据再次点击按钮复用已打开的 ExtApp 页签时，页面会自动切换至新单据）：

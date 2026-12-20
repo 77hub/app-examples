@@ -32,6 +32,9 @@ export declare const EXT_APP_SERVER_RPC_METHODS: Readonly<{
 export type ExtAppServerRpcMethod = (typeof EXT_APP_SERVER_RPC_METHODS)[keyof typeof EXT_APP_SERVER_RPC_METHODS];
 export declare const EXT_APP_AUTH_CHECK_BATCH_MAX: 50;
 export declare const EXT_APP_FILE_GET_URLS_MAX: 50;
+export declare const EXT_APP_UI_CLOSE_RESULT_MAX_BYTES: 262144;
+export type ExtAppMountMode = 'page' | 'dialog' | 'drawer';
+export declare function normalizeExtAppMountMode(value: unknown): ExtAppMountMode;
 export declare const EXT_APP_NAV_CRITERIA_OPERATORS: readonly ["eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "like", "between", "isNull", "isNotNull"];
 export declare const EXT_APP_NAV_CRITERIA_MAX_ITEMS: 20;
 export declare const EXT_APP_NAV_CRITERIA_MAX_BYTES: 16384;
@@ -56,6 +59,7 @@ export declare const EXT_APP_RPC_METHODS: Readonly<{
     readonly authCheckBatch: "auth.checkBatch";
     readonly uiToast: "ui.toast";
     readonly uiConfirm: "ui.confirm";
+    readonly uiClose: "ui.close";
     readonly navNavigate: "nav.navigate";
     readonly navOpenRecord: "nav.openRecord";
     readonly navOpenCreate: "nav.openCreate";
@@ -115,6 +119,7 @@ export interface ExtAppHandshakeAckMessage<TContext = unknown> extends ExtAppEnv
     kind: 'handshake:ack';
     context: TContext;
     themeVars?: Record<string, string>;
+    mountMode?: ExtAppMountMode;
 }
 export interface ExtAppRpcRequestMessage extends ExtAppEnvelopeBase {
     kind: 'req';
@@ -199,6 +204,7 @@ export interface ExtAppContext {
     readonly routeParams: Readonly<Record<string, unknown>>;
     readonly device: ExtAppDevice;
     readonly container: string;
+    readonly mountMode: ExtAppMountMode;
 }
 export type ExtAppUnsubscribe = () => void;
 export type ExtAppContextChangeListener = (context: ExtAppContext) => void;
@@ -502,6 +508,7 @@ export interface ExtAppUploadHandle {
     readonly privateStorageId?: string;
 }
 export interface ExtAppContextNamespace {
+    readonly mountMode: ExtAppMountMode;
     getContext(options?: ExtAppCallOptions): Promise<ExtAppContext>;
     onContextChange(listener: ExtAppContextChangeListener): ExtAppUnsubscribe;
 }
@@ -521,6 +528,7 @@ export interface ExtAppActionNamespace {
 export interface ExtAppUiNamespace {
     toast(level: ExtAppToastLevel, message: string): Promise<void>;
     confirm(options: ExtAppConfirmOptions): Promise<boolean>;
+    close(result?: unknown): Promise<void>;
 }
 export interface ExtAppNavNamespace {
     navigate(pageCode: string, params?: Record<string, unknown>, options?: ExtAppNavigateOptions): Promise<void>;

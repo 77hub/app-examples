@@ -239,7 +239,7 @@ export function buildTrendLineOption(input: TrendLinePresetInput): ChartOption {
       : { show: false },
     grid: {
       top: showLegend ? 40 : yAxisName ? 32 : 16,
-      right: 16,
+      right: 28,
       bottom: 8,
       left: 8,
       containLabel: true,
