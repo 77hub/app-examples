@@ -1,0 +1,10 @@
+{
+  "name": "77hub-app-examples",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "node -e \"const fs=require('fs'),p=require('path');const bin=p.resolve('node_modules/.bin');if(!fs.existsSync(bin))process.exit(0);for(const d of fs.readdirSync('apps',{withFileTypes:true})){if(!d.isDirectory())continue;const nm=p.resolve('apps',d.name,'node_modules');fs.mkdirSync(nm,{recursive:true});const t=p.join(nm,'.bin');try{fs.rmSync(t,{recursive:true,force:true})}catch{}fs.symlinkSync(p.relative(nm,bin),t,'junction')}\""
+  }
+}

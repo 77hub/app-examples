@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@77hub/app-sdk": ["./types/77hub-app-sdk.d.ts"]
+    },
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "esModuleInterop": true
+  },
+  "include": [
+    "src",
+    "types",
+    "../../components/primitives",
+    "../../components/erp",
+    "../../components/data-views"
+  ],
+  "exclude": [
+    "functions",
+    "../../components/**/fn"
+  ]
+}

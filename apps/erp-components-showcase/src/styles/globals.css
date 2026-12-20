@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * 主题 Design Token（--background / --foreground / --primary / --primary-foreground /
+ * --muted / --muted-foreground / --border / --radius）由宿主 Sandbox Iframe / Local Dev Shell
+ * 直接注入到 :root。此处不得在 :root 中覆盖宿主变量，仅在消费处提供回退值。
+ */
+body {
+  background-color: var(--background, #f6f8fc);
+  color: var(--foreground, #0f172a);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}

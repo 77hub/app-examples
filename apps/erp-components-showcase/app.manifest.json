@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1",
+  "appCode": "erp-components-showcase",
+  "name": "ERP 组件参考样板",
+  "description": "面向 77hub ExtApp 的 Copy-and-Own 自治 ERP 业务组件与 7 大数据视图真数据参考样板应用",
+  "version": "1.0.4",
+  "sdkVersion": "^1.0.0",
+  "defaultPage": "bills",
+  "pages": [
+    {
+      "pageCode": "bills",
+      "title": "单据业务组件",
+      "entry": "src/pages/bills/index.tsx",
+      "device": "web",
+      "menu": {
+        "openMode": "tab",
+        "authMode": "none"
+      }
+    },
+    {
+      "pageCode": "virtual-grid",
+      "title": "表格与树形视图",
+      "entry": "src/pages/virtual-grid/index.tsx",
+      "device": "web",
+      "menu": {
+        "openMode": "tab",
+        "authMode": "none"
+      }
+    },
+    {
+      "pageCode": "planning-views",
+      "title": "看板与排期视图",
+      "entry": "src/pages/planning-views/index.tsx",
+      "device": "web",
+      "menu": {
+        "openMode": "tab",
+        "authMode": "none"
+      }
+    },
+    {
+      "pageCode": "analytics",
+      "title": "经营图表与穿透",
+      "entry": "src/pages/analytics/index.tsx",
+      "device": "web",
+      "menu": {
+        "openMode": "tab",
+        "authMode": "none"
+      }
+    }
+  ],
+  "functions": [
+    {
+      "fnName": "erpApprovalHistory",
+      "entry": "functions/erpApprovalHistory.ts",
+      "description": "查询指定业务单据的审批历史时间线（待办置顶、时间倒序）",
+      "timeoutMs": 15000
+    },
+    {
+      "fnName": "erpComments",
+      "entry": "functions/erpComments.ts",
+      "description": "查询与发表指定业务单据的评论及回复",
+      "timeoutMs": 15000
+    },
+    {
+      "fnName": "erpAttachments",
+      "entry": "functions/erpAttachments.ts",
+      "description": "查询、绑定与删除指定业务单据的附件记录",
+      "timeoutMs": 15000
+    },
+    {
+      "fnName": "erpSaveBillDraft",
+      "entry": "functions/erpSaveBillDraft.ts",
+      "description": "新建或更新业务单据主子表草稿（强制 asUser 身份执行）",
+      "timeoutMs": 15000
+    }
+  ],
+  "publicFunctions": []
+}
