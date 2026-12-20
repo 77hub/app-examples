@@ -4,7 +4,7 @@
 
 - **开箱即拷**：所有组件基于 `React 18 + TypeScript + Tailwind CSS + lucide-react + @77hub/app-sdk`，按需使用平台白名单轻量库（`@tanstack/react-virtual`、`@dnd-kit/core`、`pinyin-match`、`echarts`），直接复用宿主注入的 CSS 主题变量（自动适配浅色/深色与企业皮肤）。
 - **完全自治**：每个 ERP 业务组件自带数据请求、状态机、错误展示与配套最小服务端函数模板（`fn/*.ts`），绝不写死任何具体租户、环境或业务实体名。
-- **单一真相源**：SDK 与 JSF 类型声明不再在仓库根目录维护重复副本，直接由应用工程自身通过 `qw app init` 同步的 `types/77hub-app-sdk.d.ts` 与 `functions/qiqi-modules.d.ts` 提供；服务端函数模板严格遵循 `asUser` 身份执行与 `RestResponse` 信封规范。
+- **单一真相源**：SDK 与 JSF 类型声明不再在仓库根目录维护重复副本，直接由应用工程自身通过 [`qw`（@77hub/weave）](https://www.npmjs.com/package/@77hub/weave) 的 `qw app init` 同步的 `types/77hub-app-sdk.d.ts` 与 `functions/qiqi-modules.d.ts` 提供；服务端函数模板严格遵循 `asUser` 身份执行与 `RestResponse` 信封规范。
 
 ---
 
@@ -24,7 +24,7 @@
         └── src/pages/            # bills / virtual-grid / planning-views / analytics
 ```
 
-> 平台开发规范、构建命令与安全边界由 `qw` 工程模板中的 `AGENTS.md` 统一维护，本仓库不重复复制规范文档。
+> 平台开发规范、构建命令与安全边界由 [`qw`](https://www.npmjs.com/package/@77hub/weave) 工程模板中的 `AGENTS.md` 统一维护，本仓库不重复复制规范文档。
 
 ---
 
