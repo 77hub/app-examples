@@ -27,6 +27,10 @@ export declare const EXT_APP_SERVER_RPC_METHODS: Readonly<{
     readonly fileUploadIntent: "file.uploadIntent";
     readonly actionList: "action.list";
     readonly actionExecute: "action.execute";
+    readonly directoryListOrgs: "directory.listOrgs";
+    readonly directoryListDepartments: "directory.listDepartments";
+    readonly directoryListUsers: "directory.listUsers";
+    readonly directoryListBillTypes: "directory.listBillTypes";
     readonly rpcBatch: "rpc.batch";
 }>;
 export type ExtAppServerRpcMethod = (typeof EXT_APP_SERVER_RPC_METHODS)[keyof typeof EXT_APP_SERVER_RPC_METHODS];
@@ -47,6 +51,12 @@ export declare const EXT_APP_ACTION_RECORD_ID_MAX_LEN: 128;
 export declare const EXT_APP_ACTION_REASON_MAX_LEN: 2000;
 export declare const EXT_APP_ACTION_TARGET_NODE_MAX_LEN: 128;
 export declare const EXT_APP_ACTION_IDEMPOTENCY_KEY_MAX_LEN: 128;
+export declare const EXT_APP_DIRECTORY_ORG_ROLES: readonly ["PurchaseOrg", "SalesOrg", "FinancialOrg", "InventoryOrg", "ProjectOrg", "LegalEntity"];
+export type ExtAppDirectoryOrgRole = (typeof EXT_APP_DIRECTORY_ORG_ROLES)[number];
+export declare const EXT_APP_DIRECTORY_MAX_LIMIT: 200;
+export declare const EXT_APP_DIRECTORY_MAX_EXTRA_FIELDS: 20;
+export declare const EXT_APP_DIRECTORY_MAX_KEYWORD_LEN: 128;
+export declare const EXT_APP_DIRECTORY_MAX_ID_LEN: 128;
 export declare const EXT_APP_RPC_METHODS: Readonly<{
     readonly contextGet: "context.get";
     readonly dataFindMany: "data.findMany";
@@ -55,6 +65,10 @@ export declare const EXT_APP_RPC_METHODS: Readonly<{
     readonly fnInvoke: "fn.invoke";
     readonly actionList: "action.list";
     readonly actionExecute: "action.execute";
+    readonly directoryListOrgs: "directory.listOrgs";
+    readonly directoryListDepartments: "directory.listDepartments";
+    readonly directoryListUsers: "directory.listUsers";
+    readonly directoryListBillTypes: "directory.listBillTypes";
     readonly authCheck: "auth.check";
     readonly authCheckBatch: "auth.checkBatch";
     readonly uiToast: "ui.toast";
@@ -314,6 +328,182 @@ export interface ExtAppEntityMetadata {
     readonly type?: string;
     readonly fields: readonly ExtAppEntityFieldMeta[];
 }
+export type ExtAppActiveFilterMode = 'auto' | 'isDisabled' | 'disabledTime' | 'effectiveBill' | 'none';
+export interface ExtAppActiveFilterOptions extends ExtAppCallOptions {
+    /** 业务日期（支持 YYYY-MM-DD、ISO-8601、时间戳或 Date）；省略时默认取上下文 bizDate 或当天 */
+    readonly bizDate?: string | number | Date;
+    /** 单据类实体是否把已关闭状态（BillStatus.closed）视为有效，默认 false */
+    readonly includeClosed?: boolean;
+    /** 显式覆盖有效态策略；指定非 auto 后直接生成条件，不触发元数据请求 */
+    readonly mode?: ExtAppActiveFilterMode;
+    /** 已有实体元数据时可直接传入以跳过 describeEntity 请求 */
+    readonly metadata?: ExtAppEntityMetadata;
+}
+export interface ExtAppDirectoryAuthCheck {
+    /** 权限资源 ID（如具体 BillType ID 或档案资源 ID），与 objectType 二选一 */
+    readonly resourceId?: string;
+    /** 实体/单据对象名（如 'PurOrder'、'Vendor'），服务端自动解析管理资源并校验业务模块启用 */
+    readonly objectType?: string;
+    /** 动作 ID（如 'add'、'view'、'edit'） */
+    readonly actionId: string;
+}
+export interface ExtAppDirectoryListResult<T> {
+    readonly items: readonly T[];
+    /** 返回结果达到上限被截断时为 true */
+    readonly truncated: boolean;
+}
+export interface ExtAppDirectoryOrgItem {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    /** 所属法人组织 ID（用于联动查部门与人员） */
+    readonly ownerLegalEntityOrgId: string;
+    readonly isPurchaseOrg: boolean;
+    readonly isSalesOrg: boolean;
+    readonly isFinancialOrg: boolean;
+    readonly isInventoryOrg: boolean;
+    readonly isProjectOrg: boolean;
+    readonly isLegalEntity: boolean;
+    readonly disabledTime?: string | null;
+    /** ensureSelectedId 补查回显条目时为 true */
+    readonly hydratedFallback?: boolean;
+    /** 传入 extraFields 时返回的受控扩展字段（受 FieldControl 行级脱敏约束） */
+    readonly extra?: Readonly<Record<string, unknown>>;
+}
+export interface ExtAppDirectoryListOrgsOptions extends ExtAppCallOptions {
+    /** 按组织职能过滤，多个之间为 OR 关系 */
+    readonly roles?: readonly ExtAppDirectoryOrgRole[];
+    /** 按功能权限与业务模块启用状态过滤（超管同样校验模块启用） */
+    readonly authCheck?: ExtAppDirectoryAuthCheck;
+    /** 业务日期（用于 disabledTime 有效态判定；默认取上下文 bizDate） */
+    readonly bizDate?: string | number | Date;
+    /** 是否包含已停用业务单元，默认 false */
+    readonly includeDisabled?: boolean;
+    /** 按名称或编码模糊搜索 */
+    readonly keyword?: string;
+    /** 表单编辑态回显兜底组织 ID */
+    readonly ensureSelectedId?: string;
+    /** 额外投影字段（走敏感字段拦截与 FieldControl 脱敏，最多 20 个） */
+    readonly extraFields?: readonly string[];
+    /** 返回条数上限（1..200，默认 200） */
+    readonly limit?: number;
+}
+export interface ExtAppDirectoryDepartmentItem {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly parentId: string;
+    readonly legalEntityOrgId: string;
+    readonly idPath: string;
+    readonly isLeaf: boolean;
+    readonly disabledTime?: string | null;
+    readonly hydratedFallback?: boolean;
+    readonly extra?: Readonly<Record<string, unknown>>;
+}
+export interface ExtAppDirectoryListDepartmentsOptions extends ExtAppCallOptions {
+    /** 业务组织 ID（OperationUnit.id）；服务端自动解析其所属法人组织 */
+    readonly orgId?: string;
+    /** 法人组织 ID（与 orgId 二选一，优先使用） */
+    readonly legalEntityOrgId?: string;
+    /** 未传 orgId/legalEntityOrgId 时是否返回全部已授权组织下的部门，默认 false */
+    readonly allowAllAuthorizedOrgs?: boolean;
+    /** 按父部门 ID 过滤子树 */
+    readonly parentDepartmentId?: string;
+    /** 配合 parentDepartmentId 使用：子树是否包含父部门自身，默认 true */
+    readonly includeParentInSubtree?: boolean;
+    /** 仅返回末级部门，默认 false */
+    readonly leafOnly?: boolean;
+    /** 业务日期（用于 disabledTime 有效态判定；默认取上下文 bizDate） */
+    readonly bizDate?: string | number | Date;
+    /** 是否包含已停用部门，默认 false */
+    readonly includeDisabled?: boolean;
+    /** 按部门名称或编码模糊搜索 */
+    readonly keyword?: string;
+    /** 表单编辑态回显兜底部门 ID */
+    readonly ensureSelectedId?: string;
+    /** 针对 Department 实体的额外投影字段（走 FieldControl 脱敏，最多 20 个） */
+    readonly extraFields?: readonly string[];
+    /** 返回条数上限（1..200，默认 200） */
+    readonly limit?: number;
+}
+export interface ExtAppDirectoryUserItem {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly departmentId: string;
+    readonly departmentName: string;
+    readonly ownerLegalEntityOrgId: string;
+    readonly isBizUser: boolean;
+    readonly isLoginUser: boolean;
+    readonly disabledTime?: string | null;
+    /** 按组织/部门范围查询时标明在当前范围内是否为主职 */
+    readonly isMainJob?: boolean;
+    /** 按组织/部门范围查询时命中的任职部门 ID 列表 */
+    readonly matchedDepartmentIds?: readonly string[];
+    readonly hydratedFallback?: boolean;
+    readonly extra?: Readonly<Record<string, unknown>>;
+}
+export interface ExtAppDirectoryListUsersOptions extends ExtAppCallOptions {
+    /** 按业务组织过滤（服务端自动换算所属法人组织） */
+    readonly orgId?: string;
+    /** 按法人组织直接过滤 */
+    readonly legalEntityOrgId?: string;
+    /** 按部门过滤 */
+    readonly departmentId?: string;
+    /** 配合 departmentId 使用：是否包含下级子部门人员，默认 false */
+    readonly includeSubDepartments?: boolean;
+    /** 是否包含兼职人员，默认 true；设为 false 仅查主职 */
+    readonly includePartTime?: boolean;
+    /** 仅返回业务人员（isBizUser = true），默认 true */
+    readonly bizUserOnly?: boolean;
+    /** 仅返回可登录账号（isLoginUser = true），默认 false */
+    readonly loginUserOnly?: boolean;
+    /** 是否包含系统内置账号，默认 false */
+    readonly includeSystemUsers?: boolean;
+    /** 未传 orgId/legalEntityOrgId/departmentId 时是否要求必须限定范围，默认 false */
+    readonly requireScope?: boolean;
+    /** 业务日期（用于任职与人员 disabledTime 有效态判定；默认取上下文 bizDate） */
+    readonly bizDate?: string | number | Date;
+    /** 是否包含已停用/离职人员，默认 false */
+    readonly includeDisabled?: boolean;
+    /** 按姓名或编码模糊搜索 */
+    readonly keyword?: string;
+    /** 表单编辑态回显兜底 User.id */
+    readonly ensureSelectedId?: string;
+    /** 针对 User 实体的额外投影字段（走敏感字段拦截与 FieldControl 脱敏，最多 20 个） */
+    readonly extraFields?: readonly string[];
+    /** 返回条数上限（1..200，默认 100） */
+    readonly limit?: number;
+}
+export interface ExtAppDirectoryBusinessTypeItem {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly ordinal?: number | null;
+    readonly isDisabled: boolean;
+    readonly disableManualCreation?: boolean | null;
+}
+export interface ExtAppDirectoryBillTypeItem {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly objectType: string;
+    readonly billIoTypeId?: string | null;
+    readonly isDisabled: boolean;
+    readonly businessTypes: readonly ExtAppDirectoryBusinessTypeItem[];
+}
+export interface ExtAppDirectoryListBillTypesOptions extends ExtAppCallOptions {
+    /** 按权限与业务模块启用过滤的动作 ID（如 'add'、'view'） */
+    readonly authActionId?: string;
+    /** 业务组织 ID（配合 authActionId 或业务类型启用过滤） */
+    readonly orgId?: string;
+    /** 是否包含已停用单据类型与业务类型，默认 false */
+    readonly includeDisabled?: boolean;
+    /** 按名称或编码模糊搜索 */
+    readonly keyword?: string;
+    /** 返回条数上限（1..200，默认 100） */
+    readonly limit?: number;
+}
 export interface ExtAppFnInvokeOptions extends ExtAppCallOptions {
 }
 export interface ExtAppFnInvokeResult<T = unknown> {
@@ -517,6 +707,13 @@ export interface ExtAppDataNamespace {
     findOne<T = Record<string, unknown>>(entity: string, options?: ExtAppFindOneOptions): Promise<T | null>;
     aggregate<T = Record<string, unknown>>(entity: string, options: ExtAppAggregateOptions): Promise<ExtAppAggregateResult<T>>;
     describeEntity(entity: string, options?: ExtAppCallOptions): Promise<ExtAppEntityMetadata>;
+    buildActiveFilter(entity: string, options?: ExtAppActiveFilterOptions): Promise<ExtAppFilterNode | undefined>;
+}
+export interface ExtAppDirectoryNamespace {
+    listOrgs(options?: ExtAppDirectoryListOrgsOptions): Promise<ExtAppDirectoryListResult<ExtAppDirectoryOrgItem>>;
+    listDepartments(options?: ExtAppDirectoryListDepartmentsOptions): Promise<ExtAppDirectoryListResult<ExtAppDirectoryDepartmentItem>>;
+    listUsers(options?: ExtAppDirectoryListUsersOptions): Promise<ExtAppDirectoryListResult<ExtAppDirectoryUserItem>>;
+    listBillTypes(objectType: string, options?: ExtAppDirectoryListBillTypesOptions): Promise<ExtAppDirectoryListResult<ExtAppDirectoryBillTypeItem>>;
 }
 export interface ExtAppFnNamespace {
     invoke<T = unknown>(fnName: string, payload?: unknown, options?: ExtAppFnInvokeOptions): Promise<ExtAppFnInvokeResult<T>>;
@@ -555,6 +752,7 @@ export interface ExtAppLifecycleNamespace {
 export interface ExtAppSdk {
     readonly context: ExtAppContextNamespace;
     readonly data: ExtAppDataNamespace;
+    readonly directory: ExtAppDirectoryNamespace;
     readonly fn: ExtAppFnNamespace;
     readonly action: ExtAppActionNamespace;
     readonly auth: ExtAppAuthApi;

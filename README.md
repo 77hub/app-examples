@@ -15,7 +15,7 @@
 ├── package.json                  # npm workspaces 根配置（提升公共依赖供 apps/* 直接复用 components/）
 ├── components/
 │   ├── primitives/               # 极薄公共 UI 原语、格式化与拼音检索高亮工具
-│   ├── erp/                      # 7 个自治 ERP 业务组件（含配套 JSF 模板）
+│   ├── erp/                      # 8 个自治 ERP 业务组件与查询 Hooks（含配套 JSF 模板）
 │   └── data-views/               # 7 大通用数据视图与可视化组件
 └── apps/
     └── erp-components-showcase/  # 完整真数据参考样板应用（含 qw 同步类型声明）
@@ -41,10 +41,11 @@
 | [Overlay](./components/primitives/Overlay.tsx) | `lucide-react` | 轻量零外部依赖的 `Modal` 与 `Drawer` 壳子（ESC/遮罩关闭、标题与页脚槽位） |
 | [searchMatch](./components/primitives/searchMatch.ts) | `pinyin-match`（可降级） | 封装 `matchText(text, query)` 与 `<HighlightText text query />`，支持普通子串、中文全拼及首字母匹配与安全高亮（异常或未启用时平滑回退子串匹配） |
 
-### 2. 自治 ERP 业务组件（`components/erp/`，共 7 个）
+### 2. 自治 ERP 业务组件（`components/erp/`，共 8 个）
 
 | 组件目录 | 核心导出 | 能力说明 | 配套 JSF 模板 |
 | --- | --- | --- | --- |
+| [erp-queries](./components/erp/erp-queries/README.md) | `useOrgs`, `useDepartments`, `useUsers`, `useBillTypes`, `useActiveRecords`, `fetchActiveRecords`, `mergeFilters`, `resolveSelectedOptionId` | 基于平台 `sdk.directory.*` 与 `sdk.data.buildActiveFilter` 的极薄 React Hooks（业务单元职能/权限与模块启用、部门法人联动/子树/末级、人员含兼职与 FieldControl 脱敏、单据类型及有效档案/单据查询） | 无需 |
 | [bill-list](./components/erp/bill-list/README.md) | `BillList`, `useBillList` | 基于 `sdk.data.findMany` + `sdk.data.describeEntity` 自动翻译字段名与枚举，内置状态页签、关键词防抖、参照筛选与服务端分页 | 无需 |
 | [bill-form](./components/erp/bill-form/README.md) | `BillForm`, `SubTableEditor` | 主子表录入/编辑表单，支持参照选择、子表增删行与防浮点小计/总计、必填校验与脏状态保护 | [erpSaveBillDraft.ts](./components/erp/bill-form/fn/erpSaveBillDraft.ts) |
 | [bill-action-bar](./components/erp/bill-action-bar/README.md) | `BillActionBar`, `useBillActions` | 仅传 `objectType` + `objectId`，动态拉取 `sdk.action.list` 渲染按钮，完整处理意见/退回节点、`BUSINESS_WARNING` 确认重试与签章/签名跳转 | 无需 |
